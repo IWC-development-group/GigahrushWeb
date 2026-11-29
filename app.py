@@ -27,6 +27,7 @@ MAX_NICK_LENGTH = 64
 MAX_COMMAND_LENGTH = 4096
 MAX_PENDING_EVENTS = 512
 MAX_BUFFER_LENGTH = 1024 * 1024
+COMMAND_INTERVAL = 0.15
 RECV_SIZE = 65536
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
@@ -85,6 +86,7 @@ class GameSession:
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._send_lock = threading.Lock()
+        self._last_send = 0.0
         self._last_map: str | None = None
 
     def connect(self, host: str, port: int, nick: str) -> None:
@@ -104,7 +106,13 @@ class GameSession:
         if self.socket is None or not self.alive:
             raise OSError("Нет активного соединения с игровым сервером")
         with self._send_lock:
+            # Сервер читает команды через read_some: две записи подряд могут
+            # склеиться в один буфер и быть разобраны как одна команда.
+            delay = COMMAND_INTERVAL - (time.monotonic() - self._last_send)
+            if delay > 0:
+                time.sleep(delay)
             self.socket.sendall(command.encode("utf-8"))
+            self._last_send = time.monotonic()
 
     def close(self) -> None:
         self._stop.set()
