@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Гигахрущ — веб-клиент</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Гигахрущ <span>// веб-клиент</span></h1>
+    <div id="status" class="status">Отключено</div>
+  </header>
+
+  <section class="connect">
+    <form id="connect-form" class="connect__form">
+      <label for="nick">Ник</label>
+      <input id="nick" name="nick" type="text" autocomplete="off" maxlength="64" placeholder="Введите ник" required>
+      <button id="connect-button" type="submit">Подключиться</button>
+    </form>
+    <div class="connect__hint">TCP 26.70.26.159:15001 · команды без перевода строки</div>
+  </section>
+
+  <main class="workspace">
+    <section class="panel map-panel">
+      <div class="panel__head">
+        <span>Карта</span>
+        <span id="map-meta" class="panel__meta">нет данных</span>
+      </div>
+      <pre id="map" class="map" aria-label="Карта мира">Подключитесь к серверу, чтобы получить карту.</pre>
+    </section>
+
+    <section class="panel log-panel">
+      <div class="panel__head"><span>Журнал</span></div>
+      <div id="log" class="log" role="log" aria-live="polite"></div>
+      <div class="panel__head panel__head--sub"><span>Оповещения сервера</span></div>
+      <div id="server-log" class="server-log" role="log" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="controls">
+    <form id="command-form" class="command-form">
+      <label for="command">Команда</label>
+      <input id="command" name="command" type="text" autocomplete="off" placeholder="осмотреться, север, инвентарь…">
+      <button type="submit">Отправить</button>
+      <div class="quick">
+        <button type="button" data-command="осмотреться">осмотреться</button>
+        <button type="button" data-command="инвентарь">инвентарь</button>
+        <button type="button" data-command="игроки">игроки</button>
+        <button type="button" data-command="помощь">помощь</button>
+      </div>
+    </form>
+    <form id="chat-form" class="chat-form">
+      <label for="chat">Чат</label>
+      <input id="chat" name="chat" type="text" autocomplete="off" placeholder="say — сообщение всем на этаже">
+      <button type="submit">Сказать</button>
+    </form>
+  </footer>
+</body>
+</html>
