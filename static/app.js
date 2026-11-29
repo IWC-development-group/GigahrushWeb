@@ -25,7 +25,13 @@
   const str = (value) => (value === null || value === undefined ? '' : String(value));
   const list = (value) => (Array.isArray(value) ? value : []);
   const obj = (value) => (value && typeof value === 'object' ? value : {});
-  const numbered = (items) => list(items).map((item, index) => `${index + 1}. ${str(item)}`).join('\n');
+  const label = (item) => {
+    if (item && typeof item === 'object') {
+      return str(item.description || item.name || JSON.stringify(item));
+    }
+    return str(item);
+  };
+  const numbered = (items) => list(items).map((item, index) => `${index + 1}. ${label(item)}`).join('\n');
   const joinLines = (lines) => lines.join('\n');
 
   function setStatus(text, kind) {
