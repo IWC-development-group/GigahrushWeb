@@ -176,7 +176,10 @@
       case 'Move':
         if (data.canMove === false) return error('Вы не можете пойти в эту сторону!');
         if (data.unknownSide === true) return error('Неизвестная сторона!');
-        if (data.moved === true && data.look) return formatAnswer(data.look);
+        if (data.moved === true && data.look) {
+          const nested = obj(data.look);
+          return formatAnswer(nested.content !== undefined ? nested.content : nested);
+        }
         return { text: 'Вы переместились!', kind: 'item' };
       case 'Pickup':
         if (data.canPickup === false) return error('Нельзя подбирать предметы, пока в комнате есть враги');
