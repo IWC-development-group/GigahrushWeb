@@ -25,6 +25,9 @@ DEFAULT_PORT = 15001
 COOKIE_NAME = "gigahrush_sid"
 MAX_NICK_LENGTH = 64
 MAX_COMMAND_LENGTH = 4096
+# Session.cpp читает команду в буфер 256 байт за один read_some: более
+# длинная запись разбирается сервером как две команды (вторая — unknown).
+SERVER_COMMAND_LIMIT = 220
 MAX_PENDING_EVENTS = 512
 MAX_BUFFER_LENGTH = 1024 * 1024
 COMMAND_INTERVAL = 0.15
@@ -202,6 +205,33 @@ def _current_session() -> GameSession | None:
         return _sessions.get(g.sid)
 
 
+def split_long_command(text: str, limit: int = SERVER_COMMAND_LIMIT) -> list[str]:
+    """Разбить длинный `say` на несколько сообщений, помещающихся в буфер сервера.
+
+    Другие команды разбивать нельзя: сервер потеряет смысл команды.
+    """
+    if len(text.encode("utf-8")) <= limit:
+        return [text]
+    prefix = "say "
+    if not text.startswith(prefix):
+        return [text]
+    prefix_size = len(prefix.encode("utf-8"))
+    parts: list[str] = []
+    current = prefix
+    current_size = prefix_size
+    for char in text[len(prefix) :]:
+        char_size = len(char.encode("utf-8"))
+        if current_size + char_size > limit and len(current) > len(prefix):
+            parts.append(current)
+            current = prefix
+            current_size = prefix_size
+        current += char
+        current_size += char_size
+    if len(current) > len(prefix):
+        parts.append(current)
+    return parts
+
+
 def _validate_connection(data: dict[str, Any]) -> tuple[str, int, str]:
     host = str(data.get("host") or DEFAULT_HOST).strip()
     nick = str(data.get("nick") or "").strip()
@@ -273,11 +303,16 @@ def command() -> tuple[Response, int] | Response:
     if len(text.encode("utf-8")) > MAX_COMMAND_LENGTH:
         return jsonify(ok=False, error="Команда слишком длинная"), 400
 
+    parts = split_long_command(text)
+    if any(len(part.encode("utf-8")) > SERVER_COMMAND_LIMIT for part in parts):
+        return jsonify(ok=False, error="Команда слишком длинная для сервера"), 400
+
     session = _current_session()
     if session is None:
         return jsonify(ok=False, error="Сначала подключитесь"), 409
     try:
-        session.send(text)
+        for part in parts:
+            session.send(part)
     except OSError as exc:
         return jsonify(ok=False, error=str(exc)), 502
     return jsonify(ok=True)

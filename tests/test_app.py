@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from app import JsonStreamParser, app
+from app import JsonStreamParser, app, split_long_command
 
 
 class JsonStreamParserTests(unittest.TestCase):
@@ -20,6 +20,24 @@ class JsonStreamParserTests(unittest.TestCase):
     def test_garbage_before_json(self):
         parser = JsonStreamParser()
         self.assertEqual(parser.feed(b'junk{"type":"MAP"}')[0]["type"], "MAP")
+
+
+class CommandSplittingTests(unittest.TestCase):
+    def test_short_command_is_unchanged(self):
+        self.assertEqual(split_long_command("осмотреться"), ["осмотреться"])
+        self.assertEqual(split_long_command("say привет"), ["say привет"])
+
+    def test_long_say_is_split_by_bytes(self):
+        body = "Привет, это очень длинное сообщение для чата гигахруща " * 12
+        parts = split_long_command("say " + body)
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(all(len(part.encode("utf-8")) <= 220 for part in parts))
+        self.assertTrue(all(part.startswith("say ") for part in parts))
+        self.assertEqual("".join(part[4:] for part in parts), body)
+
+    def test_long_non_say_command_is_not_split(self):
+        command = "осмотреть " + "предмет" * 100
+        self.assertEqual(split_long_command(command), [command])
 
 
 class ApiTests(unittest.TestCase):
