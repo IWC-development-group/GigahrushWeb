@@ -21,6 +21,7 @@ def main() -> None:
     parser.add_argument("--nick", default="backend_probe")
     parser.add_argument("--message", default="Проверка чата от бэкенда")
     parser.add_argument("--duration", type=float, default=4.0)
+    parser.add_argument("--repeat", type=float, default=0.0, help="Интервал повторного say в секундах")
     parser.add_argument(
         "--commands",
         nargs="*",
@@ -70,7 +71,19 @@ def main() -> None:
         print("command", command, "->", post("/api/command", {"command": command}), flush=True)
         time.sleep(0.4)
 
-    time.sleep(args.duration)
+    start = time.monotonic()
+    message_number = 0
+    while time.monotonic() - start < args.duration and not stop.is_set():
+        if args.repeat <= 0:
+            time.sleep(args.duration)
+            break
+        time.sleep(min(args.repeat, args.duration - (time.monotonic() - start)))
+        if stop.is_set():
+            break
+        message_number += 1
+        command = f"say {args.message} #{message_number}"
+        print("command", command, "->", post("/api/command", {"command": command}), flush=True)
+
     stop.set()
     print("disconnect:", post("/api/disconnect", {}), flush=True)
 
