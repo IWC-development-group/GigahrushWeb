@@ -24,7 +24,10 @@
 - [x] Локальный mock-тест: карта, Look, чат и SERVER-уведомление отображаются; запросы `{"nick":"frontend"}` / `{"command":"say Привет, backend!"}` уходят корректно; ошибок в консоли нет.
 
 ## Backend
-- [ ] См. `app.py` в `feat/backend` (по подтверждению на доске: живой сервер проверен).
+- [x] `app.py`: Flask, cookie-сессии, TCP-прокси к `26.70.26.159:15001`, JSON-framing, SSE с буферизацией событий с момента `connect`. Слит в `feat/frontend` через `git merge origin/feat/backend`.
 
 ## Joint testing
-- [ ] Подключить frontend nick=`frontend` и backend nick=`backend_tester` к `26.70.26.159:15001`, обменяться `say`, сверить карту и лог.
+- [x] Живой сервер: frontend подключён через веб-UI (`http://localhost:5001` → TCP `26.70.26.159:15001`), backend — `backend_tester2`.
+- [x] Чат: принято `backend_tester2 сказал: из бэкенда для frontend`; обратно принято `frontend сказал: из веб-UI frontend`.
+- [x] Исследование мира: `осмотреться`, `инвентарь`, `игроки`, `север` (НИИ [8,13] → жилая ячейка [8,12] → [8,11]); карта обновляется, описания предметов/врагов и вложенный Look в `ANSWER/Move` отображаются корректно.
+- [x] Ошибок в консоли браузера нет; фиксы в `feat/frontend` HEAD `635bfe8`.
